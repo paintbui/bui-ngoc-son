@@ -1,0 +1,16 @@
+{
+  "name": "Bùi Ngọc Sơn",
+  "short_name": "Bùi Ngọc Sơn",
+  "start_url": "./?id=V25091249&name=B%C3%B9i%20Ng%E1%BB%8Dc%20S%C6%A1n",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
