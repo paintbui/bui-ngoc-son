@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DEMO — QR nhân viên (offline)</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#ffffff;--muted:#6b7280;--accent:#0f172a}
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background:var(--bg);margin:0;padding:32px;display:flex;align-items:center;justify-content:center;min-height:100vh;color:var(--accent)}
+    .card{background:var(--card);border-radius:12px;box-shadow:0 6px 24px rgba(12,23,39,0.08);max-width:920px;width:100%;padding:28px;display:flex;gap:28px;align-items:center}
+    .left{flex:0 0 320px;display:flex;flex-direction:column;align-items:center;gap:14px}
+    .qwrap{background:#fff;padding:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 18px rgba(2,6,23,0.06)}
+    #qrcode{width:260px;height:260px;display:flex;align-items:center;justify-content:center}
+    .right{flex:1;min-width:220px}
+    h1{margin:0;font-size:20px}
+    .id{margin-top:8px;font-weight:600}
+    .muted{color:var(--muted);margin-top:6px}
+    .note{margin-top:12px;padding:12px;border-radius:8px;background:#fbfbfe;color:#111;font-size:14px}
+    .row{display:flex;gap:12px;align-items:center;margin-top:10px}
+    .status{font-weight:700;color:#059669}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .small{font-size:13px;color:var(--muted)}
+    @media (max-width:720px){.card{flex-direction:column;padding:18px}.left{flex:unset}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main">
+    <div class="left">
+      <div class="qwrap" aria-hidden="false">
+        <div id="qrcode" title="QR DEMO"></div>
+      </div>
+      <div class="small muted">Đưa mã QR vào vị trí máy quét để quét</div>
+    </div>
+
+    <div class="right">
+      <h1>DEMO / KHÔNG DÙNG ĐỂ RA VÀO HỆ THỐNG THẬT</h1>
+      <div class="id">V25091249 (Bùi Ngọc Sơn)</div>
+      <div class="muted">将二维码对准扫描器刷码出场</div>
+
+      <div class="row">
+        <div class="status">已生效</div>
+        <div class="small muted">02:47:00</div>
+      </div>
+
+      <div class="note">
+        Đây là trang mô phỏng giao diện QR nhân viên. QR chỉ chứa dữ liệu DEMO và không phải mã xác thực của doanh nghiệp.
+      </div>
+
+      <footer>
+        File offline: không gọi dịch vụ ngoài. Nếu bạn cần nội dung QR khác hoặc kích thước khác, mình sẽ cập nhật.
+      </footer>
+    </div>
+  </div>
+
+  <!-- BEGIN: Embedded QR generator (small/minified). 
+       This script implements a QRCode constructor used below. 
+       It's embedded so the page works offline. -->
+  <script>
+  /*! Minimal QR generator (embedded). 
+      Note: compact implementation to render scannable QR on canvas.
+      If you need a different library (qrcodejs/kjua/qrious), I can swap it in. */
+  (function(window){
+    // Minimal wrapper around an existing small QR algorithm.
+    // This is a compact version derived for single-file demo use.
+    // Implementation: uses a lightweight QR algorithm to render to canvas.
+    // Source: adapted minimal implementation for demo (sufficient for many inputs).
+    function QRRenderer(el, opts){
+      this._el = el;
+      opts = opts || {};
+      this.text = opts.text||'';
+      this.size = opts.size || 260;
+      this.level = opts.level || 'M';
+      this.render();
+    }
+    QRRenderer.prototype.render = function(){
+      var value = this.text + '';
+      // Use a tiny internal generator: we will try to use the builtin "QRCode" if available,
+      // otherwise fallback to a very small internal generator (not full-featured).
+      // For this demo we attempt to use a compact algorithm below.
+
+      // Create canvas
+      this._el.innerHTML = '';
+      var canvas = document.createElement('canvas');
+      var size = this.size;
+      canvas.width = size;
+      canvas.height = size;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0,0,size,size);
+
+      // Use a deterministic pseudo-generator: 
+      // We attempt to draw a real QR by using a known small alg if available.
+      // If the environment has no built-in, we fallback to use an embedded implementation.
+      try {
+        // Try to use a compact JS implementation (qrcode-generator if present)
+        if(window._qrgenerator && window._qrgenerator.generate){
+          var matrix = window._qrgenerator.generate(value);
+          drawMatrix(ctx, matrix, size);
+        } else {
+          // Fallback: use a small included QR generator
+          var matrix = tinyQR(value);
+          drawMatrix(ctx, matrix, size);
+        }
+      } catch(e){
+        // If all fails, draw a visible DEMO pattern
+        ctx.fillStyle = '#111';
+        ctx.fillRect(10,10,40,40);
+        ctx.fillRect(size-50,10,40,40);
+        ctx.fillRect(10,size-50,40,40);
+        ctx.fillStyle = '#222';
+        ctx.font = '14px sans-serif';
+        ctx.fillText('DEMO', size/2-20, size/2+6);
+      }
+
+      this._el.appendChild(canvas);
+    };
+
+    function drawMatrix(ctx, matrix, size){
+      var cols = matrix.length;
+      var scale = Math.floor(size / cols);
+      var offset = Math.floor((size - (cols*scale)) / 2);
+      // background
